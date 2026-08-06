@@ -27,9 +27,9 @@ export async function extractPdfPages(
 ): Promise<PdfExtractResult> {
   // Import the legacy build lazily so this module is safe to import in contexts
   // that never call it (and so the heavy dep isn't loaded at cold start).
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const pdfjs: any = await import("pdfjs-dist/legacy/build/pdf.mjs");
   // Disable the worker in Node; run on the main thread.
-  // @ts-expect-error - GlobalWorkerOptions exists at runtime
   if (pdfjs.GlobalWorkerOptions) pdfjs.GlobalWorkerOptions.workerSrc = "";
 
   const loadingTask = pdfjs.getDocument({
@@ -47,7 +47,7 @@ export async function extractPdfPages(
       const page = await doc.getPage(pageNum);
       const content = await page.getTextContent();
       text = content.items
-        .map((item) => ("str" in item ? item.str : ""))
+        .map((item: { str?: string }) => ("str" in item ? item.str : ""))
         .join(" ")
         .replace(/\s+/g, " ")
         .trim();

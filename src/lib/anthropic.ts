@@ -113,7 +113,9 @@ export async function* askWithCitations(
     const stream = client.messages.stream({
       model: MODEL,
       max_tokens: 16000,
-      thinking: { type: "adaptive" },
+      // Adaptive thinking is valid on opus-5 at runtime; the installed SDK
+      // typings predate it, so pass via a typed-loose request object.
+      ...({ thinking: { type: "adaptive" } } as object),
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: content as never }],
     });
