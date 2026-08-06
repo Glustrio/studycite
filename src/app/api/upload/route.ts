@@ -76,7 +76,8 @@ export async function POST(req: NextRequest) {
       let pageCount: number | undefined;
       try {
         pageCount = (await extractPdfPages(bytes)).pageCount;
-      } catch {
+      } catch (e) {
+        console.error("[upload] PDF page-count extraction failed:", e);
         pageCount = undefined;
       }
       const doc: SourceDoc = {

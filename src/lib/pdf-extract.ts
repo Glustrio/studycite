@@ -11,6 +11,7 @@
 // aborting the whole document.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import path from "node:path";
 import type { PdfPageText } from "./chunk";
 
 export interface PdfExtractResult {
@@ -30,10 +31,25 @@ export async function extractPdfPages(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pdfjs: any = await import("pdfjs-dist/legacy/build/pdf.mjs");
 
+  // Point the worker at the file we copy into /public on install. Under Next's
+  // server bundling, pdfjs otherwise tries to spawn a worker from a bundled
+  // path that doesn't exist ("Setting up fake worker failed"). Giving it a real
+  // on-disk path (and disabling worker spawn) keeps extraction on the main
+  // thread and bundler-safe. Falls back silently if GlobalWorkerOptions is absent.
+  try {
+    if (pdfjs.GlobalWorkerOptions) {
+      const workerPath = path.join(process.cwd(), "public", "pdf.worker.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc = workerPath;
+    }
+  } catch {
+    /* ignore */
+  }
+
   const loadingTask = pdfjs.getDocument({
     data: bytes,
     // Run entirely on the main thread — no worker in a Node/server context.
     disableWorker: true,
+    useWorkerFetch: false,
     // Avoid fetching external cmaps/fonts on the server.
     useSystemFonts: true,
     isEvalSupported: false,
