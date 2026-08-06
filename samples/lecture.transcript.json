@@ -1,0 +1,22 @@
+[
+  {
+    "start": 0,
+    "end": 9,
+    "text": "Welcome to today's lecture on cell biology."
+  },
+  {
+    "start": 9,
+    "end": 20,
+    "text": "We will start with the mitochondrion, which is the powerhouse of the cell and produces ATP."
+  },
+  {
+    "start": 20,
+    "end": 34,
+    "text": "Next, photosynthesis happens in the chloroplast and converts carbon dioxide and water into glucose."
+  },
+  {
+    "start": 34,
+    "end": 50,
+    "text": "Finally, mitosis divides one cell into two identical nuclei across four phases: prophase, metaphase, anaphase, and telophase."
+  }
+]

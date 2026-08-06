@@ -44,8 +44,7 @@ export async function POST(req: NextRequest) {
             type: "error",
             message: "No materials uploaded yet. Upload a PDF or video first.",
           });
-          controller.close();
-          return;
+          return; // `finally` closes the controller — don't double-close here.
         }
 
         const plan = await planMaterials(sources, question);

@@ -29,11 +29,11 @@ export async function extractPdfPages(
   // that never call it (and so the heavy dep isn't loaded at cold start).
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pdfjs: any = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  // Disable the worker in Node; run on the main thread.
-  if (pdfjs.GlobalWorkerOptions) pdfjs.GlobalWorkerOptions.workerSrc = "";
 
   const loadingTask = pdfjs.getDocument({
     data: bytes,
+    // Run entirely on the main thread — no worker in a Node/server context.
+    disableWorker: true,
     // Avoid fetching external cmaps/fonts on the server.
     useSystemFonts: true,
     isEvalSupported: false,
